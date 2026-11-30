@@ -26,6 +26,7 @@ export interface ChatMensagem {
 export interface ChatRequisicao {
   mensagem: string;
   clienteId?: number;
+  nomeUsuario?: string;
   historico: Array<{ remetente: string; texto: string }>;
 }
 

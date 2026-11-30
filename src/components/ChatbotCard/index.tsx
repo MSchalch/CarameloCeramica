@@ -117,7 +117,8 @@ const ChatbotCard: React.FC = () => {
     setMostrarSugestoes(true);
   }, [user?.id, user?.clienteId, user?.login]);
 
-  const clienteAtivo = clientesPerfis.find((c) => c.id === clienteId);
+  const isAdminLogado = user?.perfil === 'ADMIN';
+  const clienteAtivo = isAdminLogado ? undefined : clientesPerfis.find((c) => c.id === clienteId);
 
   const handleSalvarPreferencias = async () => {
     if (!clienteIdRef.current) return;
@@ -170,7 +171,8 @@ const ChatbotCard: React.FC = () => {
 
       const resposta = await chatService.enviarMensagem({
         mensagem: texto,
-        clienteId: idClienteEnvio,
+        clienteId: isAdminLogado ? undefined : idClienteEnvio,
+        nomeUsuario: isAdminLogado ? (user?.nome || 'Administrador') : undefined,
         historico: historicoDTO,
       });
 
@@ -213,7 +215,7 @@ const ChatbotCard: React.FC = () => {
           : 'Sem peças específicas';
 
       await chatService.registrarFeedback({
-        clienteId: clienteIdRef.current || clienteId,
+        clienteId: isAdminLogado ? undefined : (clienteIdRef.current || clienteId),
         perguntaUsuario: msg.perguntaOrigem || 'Interação no Chatbot',
         respostaBot: msg.texto,
         pecasRecomendadas: pecasStr,
@@ -464,22 +466,36 @@ const ChatbotCard: React.FC = () => {
                     className="text-dark"
                     style={{ fontSize: '0.92rem' }}
                   >
-                    {user?.perfil === 'CLIENTE'
+                    {isAdminLogado
+                      ? user?.nome || 'Administrador'
+                      : user?.perfil === 'CLIENTE'
                       ? user.nome
                       : clienteAtivo?.nome || 'Visitante'}
                   </strong>
                 </div>
               </div>
-              <button
-                type="button"
-                data-testid="btn-editar-preferencias"
-                className={`btn btn-preferencias-toggle ${mostrarPreferencias ? 'active' : ''}`}
-                onClick={() => setMostrarPreferencias(!mostrarPreferencias)}
-              >
-                <i className="bi bi-sliders"></i>
-                <span>Preferências</span>
-              </button>
+              {!isAdminLogado && (
+                <button
+                  type="button"
+                  data-testid="btn-editar-preferencias"
+                  className={`btn btn-preferencias-toggle ${mostrarPreferencias ? 'active' : ''}`}
+                  onClick={() => setMostrarPreferencias(!mostrarPreferencias)}
+                >
+                  <i className="bi bi-sliders"></i>
+                  <span>Preferências</span>
+                </button>
+              )}
             </div>
+
+            {isAdminLogado && (
+              <div className="chatbot-history-line text-truncate">
+                <i className="bi bi-bag-check-fill text-success flex-shrink-0"></i>
+                <strong className="flex-shrink-0">Histórico:</strong>
+                <span data-testid="chat-historico-cliente" className="text-truncate">
+                  Sem compras registradas (Modo Cliente)
+                </span>
+              </div>
+            )}
 
             {clienteAtivo && (
               <div
