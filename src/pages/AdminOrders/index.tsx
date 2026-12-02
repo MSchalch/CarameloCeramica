@@ -56,6 +56,7 @@ const AdminOrders = () => {
     'ENTREGUE',
     'EM TROCA',
     'TROCA AUTORIZADA',
+    'TROCA RECUSADA',
     'TROCADO',
   ];
 
@@ -154,13 +155,22 @@ const AdminOrders = () => {
                             </button>
                           )}
                           {order.status === 'EM TROCA' && (
-                            <button
-                              className="btn btn-sm btn-warning fw-bold text-dark btn-autorizar-troca"
-                              onClick={() => handleStatusChange(order.id!, 'TROCA AUTORIZADA')}
-                              title="Autorizar solicitação de troca e notificar cliente (RF0041 / RNF0046)"
-                            >
-                              <i className="bi bi-shield-check me-1"></i>Autorizar Troca
-                            </button>
+                            <>
+                              <button
+                                className="btn btn-sm btn-warning fw-bold text-dark btn-autorizar-troca"
+                                onClick={() => handleStatusChange(order.id!, 'TROCA AUTORIZADA')}
+                                title="Autorizar solicitação de troca e notificar cliente (RF0041 / RNF0046)"
+                              >
+                                <i className="bi bi-shield-check me-1"></i>Autorizar Troca
+                              </button>
+                              <button
+                                className="btn btn-sm btn-outline-danger fw-semibold btn-negar-troca"
+                                onClick={() => handleStatusChange(order.id!, 'TROCA RECUSADA')}
+                                title="Negar solicitação de troca"
+                              >
+                                <i className="bi bi-x-circle me-1"></i>Negar Troca
+                              </button>
+                            </>
                           )}
                           {order.status === 'TROCA AUTORIZADA' && (
                             <div className="d-inline-flex align-items-center gap-2">
